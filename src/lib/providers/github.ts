@@ -101,7 +101,7 @@ export default class GitHubAPI implements ProviderApi {
         }),
       },
     )
-    const { url: newRepoAPIURL, clone_url } = await rawRepoResponse.json()
+    const { url: newRepoAPIURL } = await rawRepoResponse.json()
 
     console.info('Configure pages on repository')
     const rawPagesResponse = await this.callAPI(`${newRepoAPIURL}/pages`, {
@@ -144,7 +144,12 @@ export default class GitHubAPI implements ProviderApi {
         names: ['site-scribouilli'],
       }),
     })
-    return { remoteURL: clone_url }
+
+    return {
+      owner: owner,
+      repoPath: repoPath,
+      name: repoPath,
+    }
   }
 
   async deploy({ repoId }: ScribouilliGitRepo) {

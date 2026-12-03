@@ -157,7 +157,7 @@ export default class ScribouilliGitRepo {
       .replace(/[^\w\.-]/g, '-') // see https://stackoverflow.com/a/59082561
       .toLowerCase()
 
-    await this.#provider().api.createDefaultRepository(
+    let newRepo = await this.#provider().api.createDefaultRepository(
       {
         owner,
         repoPath,
@@ -165,7 +165,7 @@ export default class ScribouilliGitRepo {
       template,
     )
 
-    this.configure({ owner, repoPath })
+    this.configure(newRepo)
 
     await this.waitRepoReady()
     await this.deploy()

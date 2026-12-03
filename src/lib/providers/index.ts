@@ -60,7 +60,7 @@ export interface ProviderApi {
   createDefaultRepository: (
     scribouilliGitRepo: { owner?: string; repoPath: string },
     template: GitSiteTemplate,
-  ) => Promise<{ remoteURL: string }>
+  ) => Promise<MinimalGitRepository>
   isRepositoryReady: (scribouilliGitRepo: ScribouilliGitRepo) => Promise<boolean>
   getCurrentUserRepositories: () => Promise<MinimalGitRepository[]>
   deploy: (scribouilliGitRepo: ScribouilliGitRepo) => Promise<any>

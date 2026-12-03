@@ -5,13 +5,22 @@ import type { MinimalGitRepository, GitSiteTemplate, ProviderApi, UserRole, OAut
 import { NotFoundProviderError, UnauthorizedProviderError, ProviderError } from '.'
 import type { BuildStatus } from '#lib/build-status.ts'
 
-const WEBSITE_LIST_SCHEMA = z.array(
-  z.object({
-    name: z.string(),
-    is_ready: z.boolean(),
-    role: z.union([z.literal('editor'), z.literal('owner')]),
-  }),
-)
+const WEBSITE_SCHEMA = z.object({
+  name: z.string(),
+  id: z.string(),
+  domains: z.array(
+    z.object({
+      name: z.string(),
+      domain: z.string(),
+      status: z.union([z.literal('pending'), z.literal('ready')])
+    })
+  ),
+  is_ready: z.boolean(),
+})
+
+const WEBSITE_LIST_SCHEMA = z.array(WEBSITE_SCHEMA.extend({
+  role: z.union([z.literal('editor'), z.literal('owner')]),
+}))
 
 export default class ScribouilliBackend implements ProviderApi {
   private accessToken: string | undefined
@@ -98,8 +107,8 @@ export default class ScribouilliBackend implements ProviderApi {
   async createDefaultRepository(
     { repoPath }: { owner?: string; repoPath: string },
     template: GitSiteTemplate,
-  ): Promise<{ remoteURL: string }> {
-    await this.callAPI(`/websites`, {
+  ): Promise<MinimalGitRepository> {
+    const response = await this.callAPI(`/websites`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -109,8 +118,14 @@ export default class ScribouilliBackend implements ProviderApi {
         template_url: template.url,
       }),
     })
+    const rawNewRepo = await response.json()
+    const newRepo = z.parse(WEBSITE_SCHEMA, rawNewRepo)
 
-    return { remoteURL: `${this.origin}/websites/${repoPath}` }
+    return {
+      name: newRepo.name,
+      repoPath: newRepo.id,
+      owner: undefined,
+    }
   }
 
   async isRepositoryReady(scribouilliGitRepo: ScribouilliGitRepo): Promise<boolean> {
@@ -122,16 +137,16 @@ export default class ScribouilliBackend implements ProviderApi {
   async getCurrentUserRepositories(): Promise<MinimalGitRepository[]> {
     const response = await this.callAPI(`/websites`)
     const rawRepos = await response.json()
-    const repos = z.parse(WEBSITE_LIST_SCHEMA, rawRepos)
-    const githubRepos = repos.map(repo => {
+    const backendRepos = z.parse(WEBSITE_LIST_SCHEMA, rawRepos)
+    const repos = backendRepos.map(repo => {
       return {
         name: repo.name,
-        repoPath: repo.name,
+        repoPath: repo.id,
         owner: undefined,
       }
     })
 
-    return githubRepos
+    return repos
   }
 
   async deploy(scribouilliGitRepo: ScribouilliGitRepo): Promise<any> {
@@ -184,11 +199,11 @@ export default class ScribouilliBackend implements ProviderApi {
   }
 
   makeRepoId(_owner: string | undefined, repoPath: string): string {
-    return `websites/${repoPath}`
+    return repoPath
   }
 
   makePublicRepositoryURL(owner: string | undefined, repoPath: string): string {
     const repoId = this.makeRepoId(owner, repoPath)
-    return `${this.origin}/${repoId}`
+    return `${this.origin}/websites/${repoId}`
   }
 }

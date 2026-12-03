@@ -110,10 +110,10 @@ export default class GitLabAPI implements ProviderApi {
   }
 
   async createDefaultRepository(
-    { repoPath }: { owner?: string; repoPath: string },
+    { owner, repoPath }: { owner?: string; repoPath: string },
     { url: gitRepoUrl }: GitSiteTemplate,
   ) {
-    const response = await this.callAPI(`${this.apiBaseUrl}/projects`, {
+    await this.callAPI(`${this.apiBaseUrl}/projects`, {
       method: 'POST',
       headers: {
         Authorization: 'Bearer ' + this.accessToken,
@@ -128,8 +128,12 @@ export default class GitLabAPI implements ProviderApi {
         pages_access_level: 'public',
       }),
     })
-    const { http_url_to_repo } = await response.json()
-    return { remoteURL: http_url_to_repo }
+
+    return {
+      name: repoPath,
+      repoPath,
+      owner,
+    }
   }
 
   async deploy(scribouilliGitRepo: ScribouilliGitRepo) {
