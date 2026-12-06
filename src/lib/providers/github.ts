@@ -3,7 +3,7 @@ import z from 'zod'
 import { GITHUB_API_BASE_URL } from './../config'
 import ScribouilliGitRepo from '../atelier/repo.svelte'
 import type { GitSiteTemplate, OAuthProvider, ProviderApi } from '.'
-import { defaultMakePublicRepositoryURL, defaultMakeRepoId } from '.'
+import { defaultMakePublicRepositoryURL, defaultMakeRepoId, NotFoundProviderError, UnauthorizedProviderError } from '.'
 
 const GITHUB_JSON_ACCEPT_HEADER = 'application/vnd.github+json'
 const GITHUB_REPO_SCHEMA = z.object({
@@ -246,18 +246,17 @@ export default class GitHubAPI implements ProviderApi {
       }
     }
 
-    return fetch(url, requestParams).then(httpResp => {
-      if (httpResp.status === 404) {
-        throw 'NOT_FOUND'
-      }
+    const httpResp = await fetch(url, requestParams);
+    console.log(httpResp)
+    if (httpResp.status === 404) {
+      throw new NotFoundProviderError(404, (await httpResp.text()) || 'Not found')
+    }
 
-      if (httpResp.status === 401) {
-        this.accessToken = undefined
-        console.debug('this accessToken : ', this.accessToken)
-        throw 'INVALIDATE_TOKEN'
-      }
-      return httpResp
-    })
+    if (httpResp.status === 401) {
+      this.accessToken = undefined
+      throw new UnauthorizedProviderError(404, (await httpResp.text()) || 'Unauthorized')
+    }
+    return httpResp
   }
 
   makeRepoId = defaultMakeRepoId

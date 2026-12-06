@@ -2,7 +2,7 @@ import z from 'zod'
 
 import ScribouilliGitRepo from '../atelier/repo.svelte'
 import type { GitSiteTemplate, OAuthProvider, ProviderApi } from '.'
-import { defaultMakePublicRepositoryURL, defaultMakeRepoId } from '.'
+import { defaultMakePublicRepositoryURL, defaultMakeRepoId, NotFoundProviderError, UnauthorizedProviderError } from '.'
 import type { BuildStatus } from '#lib/build-status.ts'
 
 const GITLAB_DEVELOPER_ROLE = 30
@@ -246,12 +246,11 @@ export default class GitLabAPI implements ProviderApi {
 
     const httpResp = await fetch(url, requestParams)
     if (httpResp.status === 404) {
-      throw 'NOT_FOUND'
+      throw new NotFoundProviderError(404, (await httpResp.text()) || 'Not found')
     }
     if (httpResp.status === 401) {
       this.accessToken = undefined
-      console.debug('this accessToken : ', this.accessToken)
-      throw 'INVALIDATE_TOKEN'
+      throw new UnauthorizedProviderError(404, (await httpResp.text()) || 'Unauthorized')
     }
     return httpResp
   }
