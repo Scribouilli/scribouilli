@@ -237,7 +237,7 @@ export default class GitHubAPI implements ProviderApi {
   }
 
   async getCustomDomain(_repo: ScribouilliGitRepo): Promise<CustomDomain | undefined> {
-    throw new Error('not supported')
+    return undefined
   }
 
   async createCustomDomain(_repo: ScribouilliGitRepo, _domain: string): Promise<CustomDomain> {
