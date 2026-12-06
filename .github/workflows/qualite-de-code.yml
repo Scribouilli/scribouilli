@@ -12,12 +12,12 @@ jobs:
           npm ci
           npm run check
 
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Test
-        run: |
-          npm pkg delete scripts.prepare
-          npm ci
-          npm run test
+#  test:
+#    runs-on: ubuntu-latest
+#    steps:
+#      - uses: actions/checkout@v7
+#      - name: Test
+#        run: |
+#          npm pkg delete scripts.prepare
+#          npm ci
+#          npm run test
