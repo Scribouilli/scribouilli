@@ -2,7 +2,7 @@ import z from 'zod'
 
 import { GITHUB_API_BASE_URL } from './../config'
 import ScribouilliGitRepo from '../atelier/repo.svelte'
-import type { GitSiteTemplate, OAuthProvider, ProviderApi } from '.'
+import type { CustomDomain, CustomDomainVerificationResult, GitSiteTemplate, OAuthProvider, ProviderApi } from '.'
 import { defaultMakePublicRepositoryURL, defaultMakeRepoId, NotFoundProviderError, UnauthorizedProviderError } from '.'
 
 const GITHUB_JSON_ACCEPT_HEADER = 'application/vnd.github+json'
@@ -234,6 +234,18 @@ export default class GitHubAPI implements ProviderApi {
         Accept: GITHUB_JSON_ACCEPT_HEADER,
       },
     })
+  }
+
+  async getCustomDomain(_repo: ScribouilliGitRepo): Promise<CustomDomain | undefined> {
+    throw new Error('not supported')
+  }
+
+  async createCustomDomain(_repo: ScribouilliGitRepo, _domain: string): Promise<CustomDomain> {
+    throw new Error('not supported')
+  }
+
+  async verifyCustomDomain(_repo: ScribouilliGitRepo, _domain: string): Promise<CustomDomainVerificationResult> {
+    throw new Error('not supported')
   }
 
   async callAPI(url: string, requestParams?: RequestInit) {

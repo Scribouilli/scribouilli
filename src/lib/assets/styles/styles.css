@@ -107,6 +107,7 @@ img {
 body {
   font-family: Arial, Helvetica, sans-serif;
   background-color: #ffe7b3;
+  line-height: 1.5;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -346,6 +347,11 @@ form .actions-zone {
   margin-bottom: 1rem;
 }
 
+.white-zone form .action-list {
+  margin-bottom: 0;
+  margin-top: 0;
+}
+
 em {
   font-style: italic;
 }
@@ -385,14 +391,24 @@ summary::before {
 }
 
 code {
-  padding: 0.4rem;
+  padding: 0.2em;
   font-family: monospace;
-  background-color: rgba(255, 255, 255, 0.4);
+  background-color: #d0f1f8;
+  border-radius: .25em;
+}
+
+pre {
+  overflow: auto;
+  background-color: #d0f1f8;
+  padding: .5em;
+  border: solid 1px #6ec2e4;
 }
 
 ul.list-with-dot {
-  padding-left: 1rem;
+  padding-left: 1em;
   list-style-type: disc;
+
+  margin-bottom: .5em 0;
 }
 
 .config-content {

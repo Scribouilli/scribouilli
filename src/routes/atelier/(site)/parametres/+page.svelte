@@ -1,6 +1,7 @@
 <script lang="ts">
   import { saveCustomCSS } from '#lib/atelier.ts'
   import { getAtelier } from '#lib/atelier/index.svelte.ts'
+  import CustomDomain from '#lib/components/atelier/settings/CustomDomain.svelte'
   import { CUSTOM_CSS_PATH } from '#lib/config.ts'
   import { handleErrors } from '#lib/error.svelte.ts'
   import { goto } from '$app/navigation'
@@ -156,6 +157,10 @@
     <button type="button" class="btn btn__medium" onclick={saveTheme}>Enregistrer le CSS</button>
   </div>
 
+  {#if atelier.repo.repoType === 'scribouilli'}
+    <CustomDomain repo={atelier.repo} />
+  {/if}
+
   {#if atelier.repo.userPermission === 'owner'}
     <div class="white-zone">
       <h2>Supprimer le site</h2>
@@ -181,7 +186,9 @@
     </div>
   {/if}
 </div>
+
 <hr />
+
 <div class="narrow-container">
   <div class="white-zone">
     <h2>Autres sites</h2>

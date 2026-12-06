@@ -3,6 +3,7 @@ import type {
   ScribouilliBackendProvider,
   GitSiteTemplate,
   ProviderConfig,
+  CustomDomain,
 } from '#lib/providers/index.ts'
 import { GitAgent, type ResolutionOption } from '../git/agent'
 import { installPluginIfNecessary, setBaseUrlInConfigIfNecessary } from '#lib/atelier.ts'
@@ -27,6 +28,7 @@ export type CachedRepo = Pick<
   | 'userPermission'
   | 'publishedUrl'
   | 'buildStatus'
+  | 'customDomain'
 >
 
 export default class ScribouilliGitRepo {
@@ -37,6 +39,7 @@ export default class ScribouilliGitRepo {
   public buildStatus: BuildStatus = $state('in_progress')
 
   public userPermission: UserRole = $state('editor')
+  public customDomain: CustomDomain | undefined = $state(undefined)
   public conflicts: ResolutionOption[] | undefined = $state(undefined)
   public publishedUrl: string | undefined = $state(undefined)
   public status: 'not-intitialized' | 'configured' | 'ready' | 'sync' = $state('not-intitialized')
@@ -121,6 +124,7 @@ export default class ScribouilliGitRepo {
 
     const refreshCache: Promise<any> = Promise.all([
       this.#loadPermission(),
+      this.#loadCustomDomain(),
       this.#loadPublishedUrl().then(() => this.#loadBuildStatus()),
     ])
 
@@ -171,10 +175,10 @@ export default class ScribouilliGitRepo {
     await this.deploy()
     await this.setupLocalRepo()
 
-    // Start loading stuff in the background
     await Promise.all([
       this.#loadPermission(),
       this.#loadPublishedUrl(),
+      this.#loadCustomDomain(),
       this.pageList.listAll(),
       this.articleList.listAll(),
     ])
@@ -236,11 +240,47 @@ export default class ScribouilliGitRepo {
     return this.#provider().api.getPagesWebsiteDeploymentStatus(this)
   }
 
+  public async addCustomDomain(domainName: string) {
+    const domain = await this.#provider().api.createCustomDomain(this, domainName)
+    this.customDomain = domain
+    if (this.customDomain?.status == 'ready') {
+      await this.#loadPublishedUrl()
+      this.#loadBuildStatus()
+    }
+    this.#loadCustomDomain()
+  }
+
+  public async verifyCustomDomain(domainName: string) {
+    const verificationResult = await this.#provider().api.verifyCustomDomain(this, domainName)
+
+    this.#loadCustomDomain()
+
+    if (this.customDomain) {
+      this.customDomain.status = verificationResult.status
+    }
+
+    if (this.customDomain?.status == 'ready') {
+      await this.#loadPublishedUrl()
+      this.#loadBuildStatus()
+    }
+
+    return verificationResult
+  }
+
   async #loadPermission() {
     const repoId = this.repoId
     const userPermission = await this.#provider().api.getUserPermissions(this)
     if (repoId === this.repoId) {
       this.userPermission = userPermission
+      this.cacheRepo()
+    }
+  }
+
+  async #loadCustomDomain() {
+    const repoId = this.repoId
+    const customDomain = await this.#provider().api.getCustomDomain(this)
+    if (repoId === this.repoId) {
+      this.customDomain = customDomain
       this.cacheRepo()
     }
   }
@@ -346,6 +386,7 @@ export default class ScribouilliGitRepo {
       userPermission: this.userPermission,
       publishedUrl: this.publishedUrl,
       buildStatus: this.buildStatus,
+      customDomain: this.customDomain,
     }
     cache.saveRepo(this.#repoCache)
   }
@@ -367,6 +408,7 @@ export default class ScribouilliGitRepo {
     this.userPermission = cachedRepo.userPermission
     this.publishedUrl = cachedRepo.publishedUrl
     this.buildStatus = cachedRepo.buildStatus
+    this.customDomain = cachedRepo.customDomain
 
     return true
   }
