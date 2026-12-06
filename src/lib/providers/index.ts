@@ -40,6 +40,14 @@ export interface ProviderConfig {
   corsProxy?: string
 }
 
+export class ProviderError extends Error {
+  constructor(code: number, message: string) {
+    super(`error ${code}: ${message}`)
+  }
+}
+export class NotFoundProviderError extends ProviderError {}
+export class UnauthorizedProviderError extends ProviderError {}
+
 export interface ProviderApi {
   callAPI: (
     url: string,

@@ -1,8 +1,10 @@
 import { goto } from '$app/navigation'
 import { resolve } from '$app/paths'
-import { logMessage } from '#lib/logger.ts'
 import { logout } from './user'
 import { clearCache } from './storage'
+import { ProviderError, NotFoundProviderError, UnauthorizedProviderError } from './providers'
+
+import { Errors as GitErrors } from 'isomorphic-git'
 
 export const error: ScribouilliError = $state({
   error: null,
@@ -15,28 +17,28 @@ export interface ScribouilliError {
 /**
  * @summary Handle errors catched by Promises
  */
-export const handleErrors = (errorMessage: any) => {
+export const handleErrors = (thisError: unknown) => {
   clearCache()
-  switch (errorMessage) {
-    case 'PROVIDER_NOT_LOADED':
-    case 'INVALIDATE_TOKEN': {
-      console.info('[invalid token] loging out')
-      logout()
-      break
-    }
-    case 'NOT_FOUND': {
-      console.info('[NOT_FOUND] redirecting to /aterlier')
-      // TODO: maybe a good idea to clear the cache (session storage) here
-      goto(resolve('/atelier'))
-      break
+  if (thisError instanceof UnauthorizedProviderError) {
+    console.info('[invalid token] loging out')
+    logout()
+  } else if (
+    thisError instanceof NotFoundProviderError
+    || thisError instanceof GitErrors.HttpError
+  ) {
+    console.info('[NOT_FOUND] redirecting to /atelier')
+    goto(resolve('/atelier'))
+  } else {
+    if (thisError instanceof ProviderError) {
+      console.warn(`Api error: ${thisError}`)
+    } else {
+      console.warn(`Error: ${thisError}`)
     }
 
-    default:
-      logMessage(errorMessage, 'handleErrors')
-      if (errorMessage instanceof Error) {
-        error.error = errorMessage
-      } else {
-        error.error = new Error(errorMessage)
-      }
+    if (thisError instanceof Error) {
+      error.error = thisError
+    } else {
+      error.error = new Error(thisError as string)
+    }
   }
 }
