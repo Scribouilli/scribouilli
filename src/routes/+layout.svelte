@@ -27,7 +27,7 @@
 
 {#if error.error}
   <main>
-    <section class="wrapper screen">
+    <section class="container">
       <header>
         <h2 id="error-heading" bind:this={errorHeadning} tabindex="-1">Une erreur est survenue</h2>
       </header>
@@ -40,12 +40,12 @@
         > en joignant le code d’erreur ci-dessous.
       </p>
 
-      <div data-sveltekit-reload>
+      <div data-sveltekit-reload class="action-list">
         <a class="btn btn_secondary btn__medium" href={resolve('/')}>Retourner à l’atelier</a>
         <a class="btn btn_secondary btn__medium" href={page.url.pathname}>Rafraîchir la page</a>
       </div>
 
-      <div class="wrapper white-zone error-info">
+      <div class="white-zone error-info">
         <div class="error-message">{error.error.message}</div>
         <pre class="error-stack">{error.error.stack}</pre>
       </div>
