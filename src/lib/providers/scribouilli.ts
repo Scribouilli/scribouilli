@@ -73,7 +73,6 @@ export default class ScribouilliBackend implements ProviderApi {
       throw new UnauthorizedProviderError(404, (await httpResp.text()) || 'Unauthorized')
     }
     if (httpResp.status >= 300) {
-      console.warn('Api error:', httpResp.status, await httpResp.text())
       throw new ProviderError(httpResp.status, await httpResp.text())
     }
     return httpResp
