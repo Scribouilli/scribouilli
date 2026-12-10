@@ -61,7 +61,7 @@
 </script>
 
 <div class="wrapper white-zone">
-  <h2>Configurer un domaine personalisé</h2>
+  <h2>Configurer un domaine personnalisé</h2>
 
   <div bind:this={notificationElement} tabindex="-1">
     {#if successMessage}
