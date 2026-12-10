@@ -60,7 +60,7 @@ export interface ProviderApi {
   createDefaultRepository: (
     scribouilliGitRepo: { owner?: string; repoPath: string },
     template: GitSiteTemplate,
-  ) => Promise<{ remoteURL: string }>
+  ) => Promise<MinimalGitRepository>
   isRepositoryReady: (scribouilliGitRepo: ScribouilliGitRepo) => Promise<boolean>
   getCurrentUserRepositories: () => Promise<MinimalGitRepository[]>
   deploy: (scribouilliGitRepo: ScribouilliGitRepo) => Promise<any>
@@ -69,6 +69,9 @@ export interface ProviderApi {
   getPublishedWebsiteURL: (scribouilliGitRepo: ScribouilliGitRepo) => Promise<string | undefined>
   getUserPermissions: (scribouilliGitRepo: ScribouilliGitRepo) => Promise<UserRole>
   deleteRepository: (scribouilliGitRepo: ScribouilliGitRepo) => Promise<void>
+  getCustomDomain: (scribouilliGitRepo: ScribouilliGitRepo) => Promise<CustomDomain | undefined>
+  createCustomDomain: (scribouilliGitRepo: ScribouilliGitRepo, domain: string) => Promise<CustomDomain>
+  verifyCustomDomain: (scribouilliGitRepo: ScribouilliGitRepo, domain: string) => Promise<CustomDomainVerificationResult>
   makeRepoId: (owner: string | undefined, repoPath: string) => string
   makePublicRepositoryURL: (owner: string | undefined, repoPath: string) => string
 }
@@ -78,9 +81,40 @@ export interface ScribouilliBackendProvider {
   config: ProviderConfig
 }
 
-interface AuthenticatedUserEmails {
+export interface AuthenticatedUserEmails {
   email: string
   primary: boolean
+}
+
+export type DomainStatus = 'ready' | 'pending'
+
+export type CustomDomainVerificationErrorAddressesMismatch = {
+  error: 'addresses-mismatch'
+  found: string[]
+  require: string[]
+}
+
+export type CustomDomainVerificationErrorMissingVerificationRecord = {
+  error: 'missing-verification-record'
+  found: string[]
+  require: string
+}
+
+export type CustomDomainVerificationError =
+  CustomDomainVerificationErrorAddressesMismatch
+  | CustomDomainVerificationErrorMissingVerificationRecord
+
+export interface CustomDomain {
+  domain: string
+  status: DomainStatus
+  dnsConfig: string
+  addresses: string[]
+  verificationString: string
+}
+
+export interface CustomDomainVerificationResult {
+  status: DomainStatus,
+  errors: CustomDomainVerificationError[]
 }
 
 export const makeOAuthServiceAPI = (provider: OAuthProvider): ProviderApi => {
