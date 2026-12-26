@@ -5,13 +5,42 @@ import type { MinimalGitRepository, GitSiteTemplate, ProviderApi, UserRole, OAut
 import { NotFoundProviderError, UnauthorizedProviderError, ProviderError } from '.'
 import type { BuildStatus } from '#lib/build-status.ts'
 
-const WEBSITE_LIST_SCHEMA = z.array(
-  z.object({
-    name: z.string(),
-    is_ready: z.boolean(),
-    role: z.union([z.literal('editor'), z.literal('owner')]),
-  }),
-)
+const WEBSITE_SCHEMA = z.object({
+  name: z.string(),
+  id: z.string(),
+  is_ready: z.boolean(),
+})
+
+const WEBSITE_LIST_SCHEMA = z.array(WEBSITE_SCHEMA.extend({
+  role: z.union([z.literal('editor'), z.literal('owner')]),
+}))
+
+const DOMAIN_SCHEMA = z.object({
+  full_domain: z.string(),
+  is_custom: z.boolean(),
+  status: z.union([z.literal('ready'), z.literal('pending')]),
+  dns_config: z.string(),
+  addresses: z.array(z.string()),
+  verification_string: z.string(),
+})
+
+const DOMAIN_LIST_SCHEMA = z.array(DOMAIN_SCHEMA)
+
+const DOMAIN_VERIFICATION_SCHEMA = z.object({
+  status: z.union([z.literal('ready'), z.literal('pending')]),
+  errors: z.array(z.union([
+    z.object({
+      error: z.literal('addresses-mismatch'),
+      found: z.array(z.string()),
+      require: z.array(z.string()),
+    }),
+    z.object({
+      error: z.literal('missing-verification-record'),
+      found: z.array(z.string()),
+      require: z.string(),
+    })
+  ]))
+})
 
 export default class ScribouilliBackend implements ProviderApi {
   private accessToken: string | undefined
@@ -44,7 +73,6 @@ export default class ScribouilliBackend implements ProviderApi {
       throw new UnauthorizedProviderError(404, (await httpResp.text()) || 'Unauthorized')
     }
     if (httpResp.status >= 300) {
-      console.warn('Api error:', httpResp.status, await httpResp.text())
       throw new ProviderError(httpResp.status, await httpResp.text())
     }
     return httpResp
@@ -98,8 +126,8 @@ export default class ScribouilliBackend implements ProviderApi {
   async createDefaultRepository(
     { repoPath }: { owner?: string; repoPath: string },
     template: GitSiteTemplate,
-  ): Promise<{ remoteURL: string }> {
-    await this.callAPI(`/websites`, {
+  ): Promise<MinimalGitRepository> {
+    const response = await this.callAPI(`/websites`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -109,8 +137,14 @@ export default class ScribouilliBackend implements ProviderApi {
         template_url: template.url,
       }),
     })
+    const rawNewRepo = await response.json()
+    const newRepo = z.parse(WEBSITE_SCHEMA, rawNewRepo)
 
-    return { remoteURL: `${this.origin}/websites/${repoPath}` }
+    return {
+      name: newRepo.name,
+      repoPath: newRepo.id,
+      owner: undefined,
+    }
   }
 
   async isRepositoryReady(scribouilliGitRepo: ScribouilliGitRepo): Promise<boolean> {
@@ -122,16 +156,16 @@ export default class ScribouilliBackend implements ProviderApi {
   async getCurrentUserRepositories(): Promise<MinimalGitRepository[]> {
     const response = await this.callAPI(`/websites`)
     const rawRepos = await response.json()
-    const repos = z.parse(WEBSITE_LIST_SCHEMA, rawRepos)
-    const githubRepos = repos.map(repo => {
+    const backendRepos = z.parse(WEBSITE_LIST_SCHEMA, rawRepos)
+    const repos = backendRepos.map(repo => {
       return {
         name: repo.name,
-        repoPath: repo.name,
+        repoPath: repo.id,
         owner: undefined,
       }
     })
 
-    return githubRepos
+    return repos
   }
 
   async deploy(scribouilliGitRepo: ScribouilliGitRepo): Promise<any> {
@@ -183,12 +217,61 @@ export default class ScribouilliBackend implements ProviderApi {
     })
   }
 
+  async getCustomDomain(scribouilliGitRepo: ScribouilliGitRepo) {
+    const data = await this.callAPI(`/websites/${scribouilliGitRepo.repoPath}/domains`)
+    const rawCustomDomains = await data.json()
+    const customDomains = z.parse(DOMAIN_LIST_SCHEMA, rawCustomDomains)
+    const customDomain = customDomains.find((domain) => domain.is_custom)
+    if (customDomain) {
+      return {
+        domain: customDomain.full_domain,
+        status: customDomain.status,
+        dnsConfig: customDomain.dns_config,
+        addresses: customDomain.addresses,
+        verificationString: customDomain.verification_string,
+      }
+    }
+    return undefined
+  }
+
+  async createCustomDomain(
+    scribouilliGitRepo: ScribouilliGitRepo,
+    domain: string
+  ) {
+    const data = await this.callAPI(`/websites/${scribouilliGitRepo.repoPath}/domains`,{
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        domain: domain
+      }),
+    })
+    const rawCustomDomain = await data.json()
+    const customDomain = z.parse(DOMAIN_SCHEMA, rawCustomDomain)
+    return {
+      domain: customDomain.full_domain,
+      status: customDomain.status,
+      dnsConfig: customDomain.dns_config,
+      addresses: customDomain.addresses,
+      verificationString: customDomain.verification_string,
+    }
+  }
+
+  async verifyCustomDomain(scribouilliGitRepo: ScribouilliGitRepo, domain: string) {
+    const data = await this.callAPI(`/websites/${scribouilliGitRepo.repoPath}/domains/${domain}`,{
+      method: 'POST',
+    })
+    const rawResult = await data.json()
+    return z.parse(DOMAIN_VERIFICATION_SCHEMA, rawResult)
+  }
+
   makeRepoId(_owner: string | undefined, repoPath: string): string {
-    return `websites/${repoPath}`
+    return repoPath
   }
 
   makePublicRepositoryURL(owner: string | undefined, repoPath: string): string {
     const repoId = this.makeRepoId(owner, repoPath)
-    return `${this.origin}/${repoId}`
+    return `${this.origin}/websites/${repoId}`
   }
 }

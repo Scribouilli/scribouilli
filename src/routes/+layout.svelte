@@ -73,6 +73,8 @@
     white-space: pre;
     text-align: left;
     overflow: auto;
+    background-color: initial;
+    border: none;
   }
 
   .error-message {
