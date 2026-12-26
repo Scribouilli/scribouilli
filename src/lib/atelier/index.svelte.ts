@@ -1,4 +1,4 @@
-import type { GitSiteTemplate, ScribouilliBackendProvider } from '../providers'
+import { NotFoundProviderError, UnauthorizedProviderError, type GitSiteTemplate, type ScribouilliBackendProvider } from '../providers'
 import { createContext } from 'svelte'
 import { RepoList } from './repo-list.svelte'
 import { Account } from './account.svelte'
@@ -46,7 +46,7 @@ export class Atelier {
   async ensureProvider() {
     if (!this.#provider) {
       this.logout()
-      throw 'PROVIDER_NOT_LOADED'
+      throw new UnauthorizedProviderError(0, 'Provider not loaded')
     }
 
     if (this.status === 'ready') {
@@ -111,7 +111,7 @@ export class Atelier {
     await this.ensureProvider()
 
     if (!repoPath || (this.provider.config.type !== 'scribouilli' && !owner)) {
-      throw 'NOT_FOUND'
+      throw new NotFoundProviderError(0, 'Missing repo path or owner in URL')
     }
     const newRepo = {
       owner: owner ?? undefined,

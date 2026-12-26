@@ -15,6 +15,7 @@
         .then(redirectForRepos)
     } catch (e) {
       console.log('failed to load acount from storage, showing welcome screen', e)
+      atelier.logout()
       showWelcome = true
     }
   })

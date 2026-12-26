@@ -2,6 +2,7 @@ import z from 'zod'
 
 import ScribouilliGitRepo from '../atelier/repo.svelte'
 import type { MinimalGitRepository, GitSiteTemplate, ProviderApi, UserRole, OAuthProvider } from '.'
+import { NotFoundProviderError, UnauthorizedProviderError, ProviderError } from '.'
 import type { BuildStatus } from '#lib/build-status.ts'
 
 const WEBSITE_LIST_SCHEMA = z.array(
@@ -36,16 +37,15 @@ export default class ScribouilliBackend implements ProviderApi {
 
     const httpResp = await fetch(`${this.apiBaseUrl}${url}`, requestParams)
     if (httpResp.status === 404) {
-      throw 'NOT_FOUND'
+      throw new NotFoundProviderError(404, (await httpResp.text()) || 'Not found')
     }
     if (httpResp.status === 401) {
       this.accessToken = undefined
-      console.debug('this accessToken : ', this.accessToken)
-      throw 'INVALIDATE_TOKEN'
+      throw new UnauthorizedProviderError(404, (await httpResp.text()) || 'Unauthorized')
     }
     if (httpResp.status >= 300) {
       console.warn('Api error:', httpResp.status, await httpResp.text())
-      throw 'API_ERROR_RESPONSE'
+      throw new ProviderError(httpResp.status, await httpResp.text())
     }
     return httpResp
   }
