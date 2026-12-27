@@ -3,6 +3,7 @@
   import { onMount } from 'svelte'
   import heartsLoader from '#lib/assets/images/hearts.svg'
   import { getAtelier } from '#lib/atelier/index.svelte.ts'
+  import { resolve } from '$app/paths'
 
   let showWelcome = $state(false)
   const atelier = getAtelier()
@@ -30,7 +31,7 @@
   {:else if showWelcome}
     <h1>Créez votre petit site facilement !</h1>
     <div class="action-list">
-      <a href="/connexion" class="btn">C'est parti !</a>
+      <a href={resolve("/connexion")} class="btn">C'est parti !</a>
     </div>
   {/if}
 </div>
