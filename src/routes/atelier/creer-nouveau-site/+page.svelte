@@ -1,6 +1,6 @@
 <script lang="ts">
   import SiteCreationLoader from '#lib/components/atelier/SiteCreationLoader.svelte'
-  import { DEFAULT_TEMPLATE, TEMPLATES } from '#lib/config.ts'
+  import { DEFAULT_TEMPLATE, TEMPLATES } from '@env/config'
   import type { GitSiteTemplate } from '#lib/providers/index.ts'
   import { makeAtelierListPageURL } from '#lib/urls.ts'
   import { goto } from '$app/navigation'

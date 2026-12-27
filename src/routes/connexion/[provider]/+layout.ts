@@ -1,5 +1,5 @@
 import type { LayoutLoad } from './$types'
-import { PROVIDERS_MAP } from '#lib/config.ts'
+import { PROVIDERS_MAP } from '@env/config'
 import { error } from '@sveltejs/kit'
 
 export const load: LayoutLoad = ({ params }) => {

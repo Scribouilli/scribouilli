@@ -1,6 +1,6 @@
 import z from 'zod'
 
-import { GITHUB_API_BASE_URL } from './../config'
+import { GITHUB_API_BASE_URL } from '@env/config'
 import ScribouilliGitRepo from '../atelier/repo.svelte'
 import type { CustomDomain, CustomDomainVerificationResult, GitSiteTemplate, OAuthProvider, ProviderApi } from '.'
 import { defaultMakePublicRepositoryURL, defaultMakeRepoId, NotFoundProviderError, UnauthorizedProviderError } from '.'

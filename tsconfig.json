@@ -6,7 +6,10 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@env/config": ["./src/env/config.ts"]
+    }
   },
   "include": ["src", "vite.config.ts", "prettier.config.js", "eslint.config.js"]
 }

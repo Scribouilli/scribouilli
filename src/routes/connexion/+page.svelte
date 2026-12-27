@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { PROVIDERS } from '#lib/config.ts'
+  import { PROVIDERS } from '@env/config'
   import { resolve } from '$app/paths'
 </script>
 

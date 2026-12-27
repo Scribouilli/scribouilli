@@ -11,7 +11,7 @@ import {
   PROVIDERS_MAP,
   ACCOUNT_CACHE_KEY,
   REPO_LIST_CACHE_KEY,
-} from './config'
+} from '@env/config'
 import type { RepoListCache } from './atelier/repo-list.svelte'
 
 export function loadProvider(): ScribouilliBackendProvider | undefined {

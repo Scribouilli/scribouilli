@@ -2,7 +2,7 @@
   import { saveCustomCSS } from '#lib/atelier.ts'
   import { getAtelier } from '#lib/atelier/index.svelte.ts'
   import CustomDomain from '#lib/components/atelier/settings/CustomDomain.svelte'
-  import { CUSTOM_CSS_PATH } from '#lib/config.ts'
+  import { CUSTOM_CSS_PATH } from '@env/config'
   import { handleErrors } from '#lib/error.svelte.ts'
   import { goto } from '$app/navigation'
   import { resolve } from '$app/paths'

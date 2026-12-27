@@ -3,7 +3,7 @@
     TOCTOCTOC_OAUTH_PROVIDER_ORIGIN_PARAMETER,
     TOCTOCTOC_OAUTH_PROVIDER_URL_PARAMETER,
     TOCTOCTOC_ORIGIN,
-  } from '#lib/config.ts'
+  } from '@env/config'
   import type { ProviderConfig } from '#lib/providers/index.ts'
   import { resolve } from '$app/paths'
   import { page } from '$app/state'

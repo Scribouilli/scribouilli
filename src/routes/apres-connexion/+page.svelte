@@ -6,7 +6,7 @@
     TOCTOCTOC_ACCESS_TOKEN_URL_PARAMETER,
     TOCTOCTOC_OAUTH_PROVIDER_URL_PARAMETER,
     TOCTOCTOC_OAUTH_PROVIDER_ORIGIN_PARAMETER,
-  } from '#lib/config.ts'
+  } from '@env/config'
 
   import { redirectForRepos } from '#lib/user.ts'
   import { error } from '@sveltejs/kit'

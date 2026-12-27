@@ -1,4 +1,4 @@
-import type { GitSiteTemplate, ProviderConfig } from './providers'
+import type { GitSiteTemplate, ProviderConfig } from '../lib/providers'
 
 export const DEFAULT_CORS_PROXY_URL = 'https://cors.isomorphic-git.org'
 export const OAUTH_PROVIDER_STORAGE_KEY = 'scribouilli_oauth_provider'
@@ -30,14 +30,6 @@ export const TEMPLATES: GitSiteTemplate[] = [
 export const DEFAULT_TEMPLATE = TEMPLATES[0]
 
 export const PROVIDERS: ProviderConfig[] = [
-  {
-    id: 'localhost',
-    type: 'scribouilli',
-    origin: 'http://localhost:3000',
-    name: 'Scribouilli',
-    description: `<strong>Scribouilli</strong>, vous pouvez utilizer Scribouilli pour héberger directement votre site.`,
-    signupEnabled: false,
-  },
   {
     id: 'gitlab.com',
     type: 'gitlab',
